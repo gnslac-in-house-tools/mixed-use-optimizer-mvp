@@ -2,6 +2,7 @@ import { useUi } from './views/layout/ui.ts'
 import { useWide } from './views/layout/media.ts'
 import { PanelColumn } from './views/layout/PanelColumn.tsx'
 import { Dialogs } from './views/layout/Dialogs.tsx'
+import { VistaCliente } from './views/cliente/VistaCliente.tsx' // mixed-use-mvp
 import { FileDrop } from './views/layout/FileDrop.tsx'
 import { useAutosave } from './views/layout/SaveStatus.tsx'
 import { Toast } from './views/layout/Toast.tsx'
@@ -89,6 +90,7 @@ export function App() {
         </PanelColumn>
       </main>
       <Dialogs />
+      <VistaCliente />
       <Toast />
       {/* the one right-click menu of the plan and the 3D (Decision "One menu"): mounted once */}
       <MenuHost />

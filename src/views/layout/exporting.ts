@@ -6,13 +6,17 @@
 // decision log's tab. What later phases export (PDF plans, slides, the live viewer link, the dataset) is not shown until it
 // works (Decision "Only what works is shown").
 import { create } from 'zustand'
+import { zipSync } from 'fflate'
+import { t } from '../../i18n/idioma.ts'
+import { cifrasXlsx } from '../../io/cifrasXlsx.ts'
 import { dxfBytes, dxfFileName, dxfOf } from '../../io/exportDxf.ts'
 import { planOf } from '../../io/exportPlan.ts'
-import { fileName } from '../../io/gft.ts'
+import { fileName, writeGft } from '../../io/gft.ts'
 import { logCsv } from '../../io/logCsv.ts'
 import { useApp } from '../../state/store.ts'
 import { useSceneRef } from '../scene/sceneRef.ts'
 import { download } from './browserIo.ts'
+import { useToast } from './toast.ts'
 
 /** The 3D view as it is now, as a PNG. */
 export async function exportImage(capture: () => string): Promise<void> {
@@ -43,6 +47,8 @@ export const EXPORT_LABELS = {
   dxf: 'CAD plan (.dxf)',
   png: 'Image of the 3D view (.png)',
   log: 'Decision log (.csv)',
+  xlsx: 'Figures spreadsheet (.xlsx)', // mixed-use-mvp
+  zip: 'Full package (.zip)', // mixed-use-mvp
 } as const
 
 /** Why the image is off, and the log: said in the row's detail, and as the commands' reasons. */
@@ -60,3 +66,60 @@ export function exportImageNow(): void {
 
 /** How many entries the decision log has. */
 export const loggedCount = (): number => useApp.getState().project.log?.length ?? 0
+
+// mixed-use-mvp: el Excel de cifras y el Paquete completo
+const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+
+/** File › Export › Figures spreadsheet: the project's figures (Resumen, Calificación, Departamentos) as an .xlsx. */
+export function exportXlsx(): void {
+  const { project } = useApp.getState()
+  download(new Blob([cifrasXlsx(project) as Uint8Array<ArrayBuffer>], { type: XLSX_TYPE }), fileName(`${project.name} cifras`, 'xlsx'))
+}
+
+/** The 3D model as a .3dm, or null when rhino3dm does not load in time (it comes from its CDN). */
+async function modelBytes(wait: number): Promise<Uint8Array | null> {
+  const { project, derived } = useApp.getState()
+  const model = (async () => {
+    const { export3dm } = await import('../../io/export3dm.ts')
+    return export3dm(project, derived, 'all')
+  })().catch(() => null)
+  const late = new Promise<null>((r) => setTimeout(() => r(null), wait))
+  return Promise.race([model, late])
+}
+
+/** What the Full package holds: its files' names and bytes, in order (the model and the image only when they can be made). */
+export async function packageFiles({ wait = 8000 }: { wait?: number } = {}): Promise<Record<string, Uint8Array>> {
+  const { project, derived } = useApp.getState()
+  const enc = new TextEncoder()
+  const files: Record<string, Uint8Array> = {
+    [fileName(project.name)]: enc.encode(writeGft(project)),
+    [dxfFileName(project.name, false)]: dxfBytes(dxfOf(planOf(project, derived, { threeD: false }))),
+    [fileName(`${project.name} cifras`, 'xlsx')]: cifrasXlsx(project),
+  }
+  const capture = useSceneRef.getState().capturePng
+  if (capture) {
+    try {
+      files[fileName(project.name, 'png')] = new Uint8Array(await (await fetch(capture())).arrayBuffer())
+    } catch {
+      // sin imagen: el paquete va sin ella
+    }
+  }
+  const model = await modelBytes(wait)
+  if (model) files[fileName(project.name, '3dm')] = model
+  return files
+}
+
+/** File › Export › Full package: the project, the CAD plan, the figures, the image and the model in one .zip. */
+export async function exportPackage(): Promise<void> {
+  const { show } = useToast.getState()
+  const { project } = useApp.getState()
+  show('info', t('Preparing the package…'))
+  try {
+    const files = await packageFiles()
+    const zip = zipSync(files, { level: 6 })
+    download(new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' }), fileName(`${project.name} paquete`, 'zip'))
+    show('info', t(`Package exported: ${Object.keys(files).length} files`))
+  } catch (e) {
+    show('error', `${t('Could not export the package')}: ${e instanceof Error ? e.message : String(e)}`)
+  }
+}

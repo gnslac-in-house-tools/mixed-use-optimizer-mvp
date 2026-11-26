@@ -149,7 +149,8 @@ const MAX = 50
 const memo = new Map<string, Derivado | null>()
 const masas = new WeakMap<Project, Map<string, MassingDerived>>()
 
-function massingDe(p: Project, optionId: Id | null | undefined): MassingDerived {
+/** El massing de GIM de la opción, memoizado por proyecto y opción (la Vista cliente dibuja su miniatura con él). */
+export function massingDe(p: Project, optionId: Id | null | undefined): MassingDerived {
   let porOpcion = masas.get(p)
   if (!porOpcion) masas.set(p, (porOpcion = new Map()))
   const k = optionId ?? ''

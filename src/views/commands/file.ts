@@ -7,7 +7,7 @@
 // "Open a project first", so Ctrl+S is prevented there (no browser Save page) and says why.
 import { TYPOLOGIES } from '../../typologies/index.ts'
 import { exportGft, goHome, loadProject, openDemo, startProject } from '../layout/files.ts'
-import { EXPORT_LABELS, IMAGE_OFF, LOG_OFF, exportDxfAsSet, exportImageNow, exportLogCsv, loggedCount, useCadPlan } from '../layout/exporting.ts'
+import { EXPORT_LABELS, IMAGE_OFF, LOG_OFF, exportDxfAsSet, exportImageNow, exportLogCsv, exportPackage, exportXlsx, loggedCount, useCadPlan } from '../layout/exporting.ts'
 import { openModelExport } from '../layout/ModelExportDialog.tsx'
 import { openProjectData } from '../layout/ProjectDialog.tsx'
 import { save, toggleAutosave, useSaving } from '../layout/saving.ts'
@@ -43,6 +43,9 @@ export const FILE_COMMANDS: Command[] = [
   },
   { id: 'file.export.image', label: EXPORT_LABELS.png, menu: EXPORT, run: exportImageNow, enabled: () => (useSceneRef.getState().capturePng ? true : IMAGE_OFF) },
   { id: 'file.export.log', label: EXPORT_LABELS.log, menu: EXPORT, run: exportLogCsv, enabled: () => (loggedCount() > 0 ? true : LOG_OFF) },
+  // mixed-use-mvp: las cifras en Excel y todo junto en un .zip
+  { id: 'file.export.xlsx', label: EXPORT_LABELS.xlsx, menu: EXPORT, run: exportXlsx, separatorBefore: true },
+  { id: 'file.export.zip', label: EXPORT_LABELS.zip, menu: EXPORT, run: () => void exportPackage() },
   { id: 'file.data', label: 'Project data…', menu: ['File'], separatorBefore: true, run: openProjectData },
   { id: 'file.autosave', label: 'Autosave', menu: ['File'], run: toggleAutosave, checked: () => useSaving.getState().autosave },
   { id: 'file.demo', label: 'Open the demo project', menu: ['File'], run: openDemo },

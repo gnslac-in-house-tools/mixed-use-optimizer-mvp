@@ -134,6 +134,7 @@ describe('View', () => {
       'Language', // mixed-use-mvp
       'Full screen',
       'Default layout',
+      'Client view', // mixed-use-mvp
     ])
     withTerrain()
     expect(labels(['View']).slice(7, 10)).toEqual(['Colour by', 'Terrain', 'Detail'])

@@ -29,6 +29,7 @@ import { closeProjectData, openProjectData, ProjectDialog, useProjectData } from
 import { SaveStatus } from './SaveStatus.tsx'
 import { ViewSwitch } from './ViewSwitch.tsx'
 import { t as tr } from '../../i18n/idioma.ts' // mixed-use-mvp
+import { openVistaCliente } from '../cliente/clienteView.ts' // mixed-use-mvp
 
 /** Undo or Redo as the bar's arrow: its command's label and key, and the reason as the title while it cannot run. */
 function HistoryButton({ id, icon }: { id: 'edit.undo' | 'edit.redo'; icon: 'undo' | 'redo' }) {
@@ -65,6 +66,24 @@ export function TopBar() {
       <ModelExportDialog />
       <ShortcutsWindow />
     </>
+  )
+
+  // mixed-use-mvp: la Vista cliente (también Ver › Vista cliente)
+  const cliente = (
+    <button
+      type="button"
+      data-tour="vista-cliente"
+      aria-label="Vista cliente"
+      title="Vista cliente: las opciones, sus cifras y su calificación, para presentar"
+      onClick={openVistaCliente}
+      className="pressable flex shrink-0 items-center gap-1.5 rounded-pill border border-separator px-3 py-1 text-label text-ink hover:bg-hover"
+    >
+      <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+        <rect x="1.5" y="2.5" width="13" height="9" rx="1.5" />
+        <path d="M5.5 14h5M8 11.5V14" strokeLinecap="round" />
+      </svg>
+      <span>{phone ? 'Cliente' : 'Vista cliente'}</span>
+    </button>
   )
 
   // Home: every project in this browser, the sample and its tour (Decision "Home")
@@ -117,7 +136,12 @@ export function TopBar() {
           </div>
           <MenuBar />
         </div>
-        <ViewSwitch />
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <ViewSwitch />
+          </div>
+          {cliente}
+        </div>
         {extras}
       </header>
     )
@@ -133,6 +157,7 @@ export function TopBar() {
         <HistoryButton id="edit.redo" icon="redo" />
       </div>
       <div className="ml-auto flex min-w-0 shrink items-center justify-end">{project}</div>
+      {cliente}
       {extras}
     </header>
   )

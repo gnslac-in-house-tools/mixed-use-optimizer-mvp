@@ -269,6 +269,12 @@ export const ES: Record<string, string> = {
   Exit: 'Salir',
   Expand: 'Desplegar',
   Export: 'Exportar',
+  // mixed-use-mvp: Paquete completo, Excel de cifras y Vista cliente
+  'Full package (.zip)': 'Paquete completo (.zip)',
+  'Figures spreadsheet (.xlsx)': 'Excel de cifras (.xlsx)',
+  'Preparing the package…': 'Preparando el paquete…',
+  'Could not export the package': 'No se pudo exportar el paquete',
+  'Client view': 'Vista cliente',
   'Export .gft': 'Exportar .gft',
   'Export 3D model': 'Exportar modelo 3D',
   'Export CSV': 'Exportar CSV',
@@ -1266,4 +1272,5 @@ export const ES: Record<string, string> = {
 export const FORMAS: [RegExp, (nombre: string) => string][] = [
   [/^(.+) footprint$/, (n) => `Huella de ${n}`],
   [/^(.+) GFA$/, (n) => `Área construida de ${n}`],
+  [/^Package exported: (\d+) files$/, (n) => `Paquete exportado: ${n} archivos`], // mixed-use-mvp
 ]
