@@ -32,7 +32,8 @@ describe('Vista cliente', () => {
     expect(within(within(t).getByRole('list', { name: 'Palancas' })).getAllByRole('listitem')).toHaveLength(5)
     const c = cifrasDeOpcion(p, p.options[0].id)!
     expect(within(t).getByText(c.deptos.toLocaleString('es-MX'))).toBeInTheDocument()
-    for (const ty of c.tipos) expect(within(t).getAllByText(ty.name).length).toBeGreaterThan(0)
+    for (const ty of c.tipos.filter((x) => x.count)) expect(within(t).getAllByText(ty.name).length).toBeGreaterThan(0)
+    for (const ty of c.tipos.filter((x) => !x.count)) expect(within(t).queryByText(ty.name)).toBeNull()
     expect(within(t).getByRole('img', { name: /^Miniatura del edificio/ }).innerHTML).toContain('<svg')
   })
 

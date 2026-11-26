@@ -125,7 +125,7 @@ function Tarjeta({ c, project, i, total }: { c: Cifras; project: Project; i: num
               </tr>
             </thead>
             <tbody>
-              {c.tipos.map((t) => (
+              {c.tipos.filter((t) => t.count > 0).map((t) => (
                 <tr key={t.id} className="border-t border-separator">
                   <td className="py-1.5">
                     <span className="flex items-center gap-2">
