@@ -311,6 +311,8 @@ describe('only what works is shown (Phase Q.9, Decision "Only what works is show
       expect.stringMatching(/^3D box in the CAD plan/),
       expect.stringMatching(/^Image of the 3D view/),
       expect.stringMatching(/^Decision log \(\.csv\)/),
+      expect.stringMatching(/^Figures spreadsheet \(\.xlsx\)/), // mixed-use-mvp
+      expect.stringMatching(/^Full package \(\.zip\)/),
     ])
     absent()
   })

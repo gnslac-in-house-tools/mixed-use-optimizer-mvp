@@ -78,6 +78,9 @@ describe('File', () => {
       'file.export.cad3d',
       'file.export.image',
       'file.export.log',
+      'separator',
+      'file.export.xlsx',
+      'file.export.zip',
     ])
     expect(commandOf('file.new.industrial')!.label).toBe('New industrial project')
     expect(commandOf('file.new.blank')!.label).toBe('New blank project')

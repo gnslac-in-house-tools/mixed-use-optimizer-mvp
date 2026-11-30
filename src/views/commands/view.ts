@@ -23,6 +23,7 @@ import { fullScreenAvailable, toggleFullScreen } from '../layout/fullScreen.ts'
 import { isPhone } from '../layout/media.ts'
 import { THEMES } from '../layout/theme.ts'
 import { useIdioma } from '../../i18n/idioma.ts' // mixed-use-mvp
+import { toggleVistaCliente, useVistaCliente } from '../cliente/clienteView.ts' // mixed-use-mvp
 import { BARS, KPI_SIZES, PANEL_NAMES, panelOpen, pickKpiSize, shown, STRIP_DOCKS, togglePanel, useUi, VIEWS, type Side } from '../layout/ui.ts'
 import { mapRefusal, mapShown, toggleMap } from '../plan/site/mapView.ts'
 import { SNAP_KINDS, SNAP_NAMES, SNAP_TO, SNAP_TO_NAMES } from '../plan/snap/kinds.ts'
@@ -282,5 +283,7 @@ export function registerView(): void {
       checked: () => !!document.fullscreenElement,
     },
     { id: 'view.default-layout', label: 'Default layout', menu: ['View'], run: () => ui().resetLayout() },
+    // mixed-use-mvp: la Vista cliente, de solo lectura, a pantalla completa
+    { id: 'view.cliente', label: 'Client view', menu: ['View'], separatorBefore: true, run: toggleVistaCliente, checked: () => useVistaCliente.getState().open },
   ])
 }

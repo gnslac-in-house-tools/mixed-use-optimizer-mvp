@@ -3,6 +3,7 @@
 // the 3D view, which needs a mounted scene.
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { strFromU8, unzipSync } from 'fflate'
 import { App } from '../../../App.tsx'
 import { readGft } from '../../../io/gft.ts'
 import { export3dm } from '../../../io/export3dm.ts'
@@ -192,7 +193,31 @@ describe('File › Export', () => {
     expect(names[0]).toMatch(/plan-3D_.*\.dxf$/)
     expect(await bytesOf(blobs[0])).toMatch(/^\s*0\r\nSECTION/)
   })
+
+  // mixed-use-mvp
+  it('Figures spreadsheet (.xlsx) downloads an .xlsx with its three sheets', async () => {
+    render(<App />)
+    pick('Figures spreadsheet (.xlsx)')
+    expect(names[0]).toMatch(/^Demo-site-cifras_\d{4}-\d{2}-\d{2}\.xlsx$/)
+    const z = unzipSync(await u8Of(blobs[0]))
+    expect(strFromU8(z['xl/workbook.xml'])).toMatch(/Resumen.*Calificación.*Departamentos/s)
+  })
+
+  it('Full package (.zip) downloads one .zip with the project, the CAD plan, the figures and the model, and says how many', async () => {
+    render(<App />)
+    await pickAsync('Full package (.zip)')
+    await waitFor(() => expect(names).toHaveLength(1))
+    expect(names[0]).toMatch(/^Demo-site-paquete_\d{4}-\d{2}-\d{2}\.zip$/)
+    const inside = Object.keys(unzipSync(await u8Of(blobs[0])))
+    expect(inside.map((n) => n.split('.').pop()).sort()).toEqual(['3dm', 'dxf', 'gft', 'xlsx'])
+    expect(useToast.getState().toast?.text).toBe('Package exported: 4 files')
+  })
 })
+
+async function u8Of(blob: Blob): Promise<Uint8Array> {
+  const s = await bytesOf(blob)
+  return Uint8Array.from(s, (c) => c.charCodeAt(0))
+}
 
 /** A Blob's bytes read as Latin-1 text (jsdom's Blob has no arrayBuffer()). */
 function bytesOf(blob: Blob): Promise<string> {

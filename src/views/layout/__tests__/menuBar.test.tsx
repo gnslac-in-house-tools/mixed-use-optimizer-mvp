@@ -262,11 +262,11 @@ describe('the top bar', () => {
     }
     expect(banner().querySelector('[data-panel-toggle]')).toBeNull()
     expect(banner().querySelector('[data-tour="compare"], [data-tour="export"], [data-tour="tour"]')).toBeNull()
-    // the buttons that stand are the bar's: GFit, Undo, Redo, the name, the save indicator, the option switch
+    // the buttons that stand are the bar's: GFit, Undo, Redo, the name, the save indicator, the option switch (and, mixed-use-mvp, Vista cliente)
     const names = within(banner())
       .getAllByRole('button')
       .map((b) => b.getAttribute('aria-label') ?? b.textContent)
-    expect(names).toEqual(['GFit', 'Undo', 'Redo', 'Demo site', 'Autosave on', expect.stringMatching(/Option/)])
+    expect(names).toEqual(['GFit', 'Undo', 'Redo', 'Demo site', 'Autosave on', expect.stringMatching(/Option/), 'Vista cliente'])
   })
 
   it('Undo and Redo read their commands: disabled with nothing to undo saying why, then the label and the key', () => {

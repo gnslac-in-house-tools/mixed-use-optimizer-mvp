@@ -218,6 +218,7 @@ describe('View menu', () => {
       'Language', // mixed-use-mvp
       'Full screen',
       'Default layout',
+      'Client view', // mixed-use-mvp
     ])
     // a view's key is its detail
     expect(check(/^Plan/)).toHaveAttribute('aria-checked', 'true')

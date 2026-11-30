@@ -174,7 +174,7 @@ const EXPECTED: Record<string, string[]> = {
     ...['industrial', 'mixed-use', 'blank'].map((t) => `file.new.${t}`), // mixed-use-mvp
     'file.load',
     'file.save',
-    ...['project', 'model', 'cad', 'cad3d', 'image', 'log'].map((x) => `file.export.${x}`),
+    ...['project', 'model', 'cad', 'cad3d', 'image', 'log', 'xlsx', 'zip'].map((x) => `file.export.${x}`),
     'file.data',
     'file.autosave',
     'file.demo',
@@ -206,6 +206,7 @@ const EXPECTED: Record<string, string[]> = {
     'view.idioma.es', 'view.idioma.en', // mixed-use-mvp
     'view.fullscreen',
     'view.default-layout',
+    'view.cliente', // mixed-use-mvp
   ],
   Site: ['import', 'draw', 'place-map', 'location', 'rules', 'terrain', 'grid-pivot', 'restore-grid'].map((x) => `site.${x}`),
   Design: [

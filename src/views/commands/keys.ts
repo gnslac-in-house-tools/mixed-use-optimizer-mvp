@@ -152,6 +152,7 @@ export const LOCAL_KEYS: LocalKey[] = [
   { file: 'views/plan/site/SurveyWindow.tsx', keys: 'Escape', why: 'cancels the survey import window' },
   { file: 'views/stats/Overview.tsx', keys: 'Escape', why: 'lets go of what the Overview has isolated' },
   { file: 'views/compare/Compare.tsx', keys: 'Escape', why: 'closes Compare' },
+  { file: 'views/cliente/VistaCliente.tsx', keys: 'Escape (capture phase)', why: 'closes the Client view (mixed-use-mvp)' },
   { file: 'views/home/Home.tsx', keys: 'Escape', why: 'lets go of the project picked on Home' },
   { file: 'views/layout/PanelColumn.tsx', keys: 'Escape', why: 'closes a panel’s sheet on a phone' },
   { file: 'views/layout/MenuBar.tsx', keys: 'Alt pressed and released alone, F10, Escape in the phone’s menu sheet (capture phase)', why: 'the menu bar takes the focus with them (Alt with another key is a command’s, as Alt+1), and its sheet closes on Escape' },
