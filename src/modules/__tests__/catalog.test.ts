@@ -66,6 +66,16 @@ describe('what a typology offers and what a project turns on', () => {
     expect(isOffered(newProject('industrial'), 'not-a-module')).toBe(false)
   })
 
+  it('mixed use offers the terrain: its ground, cut and fill turn on once the site has a terrain', () => {
+    const p = newProject('mixed-use')
+    expect(modulesOf('mixed-use')).toEqual(['residential', 'terrain'])
+    expect(isOffered(p, 'terrain')).toBe(true)
+    expect(isOn(p, 'terrain')).toBe(false)
+    expect(isOn({ ...p, site: { ...p.site, terrain: someTerrain() } }, 'terrain')).toBe(true)
+    // the industrial modules stay the industrial's
+    expect(isOffered(p, 'docks')).toBe(false)
+  })
+
   it('a module the typology does not offer is never on, whatever the project holds', () => {
     // a typology that offers neither the warehouse nor its docks (none of the known ones: every one offers the warehouse since Phase D.2)
     TYPOLOGIES.push({ ...blank, id: 'bare', name: 'Bare', modules: ['terrain', 'parking'] })

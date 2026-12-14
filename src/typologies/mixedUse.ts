@@ -23,7 +23,8 @@ export const mixedUse: Typology = {
   // los KPIs del módulo residencial (modules/residential/kpis.ts)
   kpis: ['res-gfa', 'res-vendible', 'res-unidades', 'res-cajones', 'res-margen'],
   levelHeight: 3.0,
-  modules: ['residential'],
+  // el terreno es de cualquiera: todo sitio tiene suelo (Decision "Modules"); con uno, corte y relleno y la topografía
+  modules: ['residential', 'terrain'],
   // crujías de 8.1 m en 3 módulos de 2.7 m: el ancho de un cajón
   grid: { x: 8.1, y: 8.1, modules: 3 },
   // el optimizador queda fuera de esta pieza: sin plantillas ni etapas
