@@ -33,10 +33,12 @@ describe('tipología Uso mixto', () => {
     for (const t of tipos) expect(t.color).toBe(COLORES[t.id as keyof typeof COLORES])
   })
 
-  it('ofrece el módulo residencial y no los industriales', () => {
+  it('ofrece el módulo residencial y el terreno, no los industriales', () => {
     const m = modulesOf('mixed-use')
     expect(m).toContain('residential')
-    for (const x of ['warehouse', 'docks', 'terrain', 'parking']) expect(m).not.toContain(x)
+    // el suelo es de cualquiera: con un terreno en el sitio, corte y relleno y la topografía se miden también aquí
+    expect(m).toContain('terrain')
+    for (const x of ['warehouse', 'docks', 'parking']) expect(m).not.toContain(x)
   })
 
   it('el módulo está presente solo con una masa de Vivienda o Comercio', () => {
