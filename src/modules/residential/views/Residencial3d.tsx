@@ -20,6 +20,7 @@ import { Unidad3d } from './Unidad3d.tsx'
 import { nucleoColocado } from '../engine/nucleoDetalle.ts'
 import { pisosEn, prismasNucleo, type Parte } from '../engine/nucleo3d.ts'
 import { usoDe } from './useDerivado.ts'
+import { buildingLift, useLaid } from '../../../views/scene/laid.ts'
 
 const LOSA = 0.2
 const COLUMNA = '#6b6e72'
@@ -50,10 +51,22 @@ function Pieza({ geometry, color, opacity = 1 }: { geometry: THREE.BufferGeometr
   )
 }
 
+/**
+ * La altura de cada pieza por su llave (`<edificio>-…`): la de la plataforma de su edificio; gana el id más largo
+ * (un id puede empezar como otro), 0 si no es de ninguno. Pura.
+ */
+export function alturaDePieza(edificios: { buildingId: string; y: number }[]): (key: string) => number {
+  const alturas = edificios.map((e) => ({ prefijo: `${e.buildingId}-`, y: e.y })).sort((a, b) => b.prefijo.length - a.prefijo.length)
+  return (key) => alturas.find((a) => key.startsWith(a.prefijo))?.y ?? 0
+}
+
 export function Residencial3d() {
   const project = useShown((s) => s.project)
   const derived = useShown((s) => s.derived)
   const todos = useDerivados()
+  // con terreno, cada edificio se para en su plataforma como sus masas (views/scene/Masses.tsx): sus piezas suben
+  // a la altura de la plataforma sobre el 0 de la escena (0 sin terreno)
+  const laid = useLaid()
   const piso = usePiso((s) => s.piso)
   // los departamentos por color solo se ven si la masa se ve por dentro (Ghosted) o hay un piso elegido
   const porDentro = useDetail((s) => seeThrough(s.detail))
@@ -163,14 +176,19 @@ export function Residencial3d() {
     return () => useInteriors.getState().setClip(null)
   }, [z])
   if (!partes.out.length && !partes.mios.length) return null
+  const altura = alturaDePieza(todos.map(({ buildingId }) => ({ buildingId, y: buildingLift(laid, buildingId) })))
   return (
     <group name="residencial-3d">
       {partes.out.map((x) => (
-        <Pieza key={x.key} geometry={x.geometry} color={x.color} opacity={x.opacity} />
+        <group key={x.key} position-y={altura(x.key)}>
+          <Pieza geometry={x.geometry} color={x.color} opacity={x.opacity} />
+        </group>
       ))}
       {partes.mios.map((x) => (
-        <group key={x.key} matrix={x.matriz} matrixAutoUpdate={false}>
-          <Unidad3d plan={x.plan} alto={x.alto} muebles={muebles} />
+        <group key={x.key} position-y={altura(x.key)}>
+          <group matrix={x.matriz} matrixAutoUpdate={false}>
+            <Unidad3d plan={x.plan} alto={x.alto} muebles={muebles} />
+          </group>
         </group>
       ))}
     </group>
